@@ -8,9 +8,9 @@
 
 ## Overall Progress
 
-- **Current Day:** Day 1 (`🔍 In Review` — 3 small fixes before merging to `main`)
-- **Days Committed:** `0 / 30`
-- **Last Commit:** `b879ec9` (`feat/day-01-setup`, pending fixes)
+- **Current Day:** Day 2 (`🟨 In Progress` — teaching delivered)
+- **Days Committed:** `1 / 30`
+- **Last Commit:** `d5eb3c1` (Day 1 merged to `main`)
 
 ---
 
@@ -20,8 +20,8 @@
 
 | Day | Date | Status | Module Chunks | Deliverable | Review | Commit | Notes / Weak Spots |
 | :---: | :--- | :---: | :--- | :--- | :---: | :---: | :--- |
-| **1** | 2026-12-22 | 🔍 In Review | `FS M1 C1` · `BE M1 C1–C2` · `DB M1 C1` | Git repo, `.gitignore`, `.env.example`, `package.json`, `docs/api-contract.md`, `docs/data-model-draft.md` | 🔍 | `b879ec9` | Fix `"private": true`, `.gitignore` trailing space/entries, `.env.example` formats; then merge to `main` |
-| **2** | — | ⬜ Pending | `BE M1 C3–C4` | `src/app.js`, `src/index.js`, `/health`, `express.Router()`, async demo | ⬜ | — | |
+| **1** | 2026-12-22 | ✅ Committed | `FS M1 C1` · `BE M1 C1–C2` · `DB M1 C1` | Git repo, `.gitignore`, `.env.example`, `package.json`, `docs/api-contract.md`, `docs/data-model-draft.md` | ✅ | `d5eb3c1` | Caught missing `.env` in `.gitignore` & `"private":"true"` string before committing |
+| **2** | 2026-12-23 | ✅ Passed Review | `BE M1 C3–C4` | `src/app.js`, `src/index.js`, `/health`, `express.Router()`, `src/scripts/async-demo.js` | ✅ | *(commit next)* | Great strict `/^\d+$/` + `isSafeInteger` ID check; Express 5.3 installed; commit + merge to `main` |
 | **3** | — | ⬜ Pending | `BE M1 C5` | In-memory Posts CRUD (`GET/POST/PUT/PATCH/DELETE`, status codes) | ⬜ | — | |
 | **4** | — | ⬜ Pending | `DB M1 C2–C3` | ER design + `sql/01_schema.sql` (`threadbase` schema + constraints) | ⬜ | — | |
 | **5** | — | ⬜ Pending | `DB M1 C4–C6` | `JSONB`/GIN, indexes, CTE/window query, TX test, `EXPLAIN ANALYZE` | ⬜ | — | |
@@ -85,4 +85,4 @@
 
 ## Review Log (Updated After Each Day's Check)
 
-*(Entries get added here as you complete each day's review & commit.)*
+- **Day 1 (`2026-12-22`, `d5eb3c1`) — ✅ Passed:** Clean `main` + `feat/day-01-setup` branches; 6 tracked files, zero `.env` or `learning/` leaks. Key catch: `.env.*` does NOT match `.env`, and `package.json` `"private"` must be boolean `true` (not `"true"`). *(Minor cleanup for later: trim extra blank lines / trailing space after `*.log` in `.gitignore`.)*

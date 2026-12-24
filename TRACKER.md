@@ -8,9 +8,9 @@
 
 ## Overall Progress
 
-- **Current Day:** Day 2 (`🟨 In Progress` — teaching delivered)
-- **Days Committed:** `1 / 30`
-- **Last Commit:** `d5eb3c1` (Day 1 merged to `main`)
+- **Current Day:** Day 3 (`🟨 In Progress` — completes `backend` Module 1!)
+- **Days Committed:** `2 / 30`
+- **Last Commit:** `bc38a33` (Day 2 merged to `main`)
 
 ---
 
@@ -21,8 +21,8 @@
 | Day | Date | Status | Module Chunks | Deliverable | Review | Commit | Notes / Weak Spots |
 | :---: | :--- | :---: | :--- | :--- | :---: | :---: | :--- |
 | **1** | 2026-12-22 | ✅ Committed | `FS M1 C1` · `BE M1 C1–C2` · `DB M1 C1` | Git repo, `.gitignore`, `.env.example`, `package.json`, `docs/api-contract.md`, `docs/data-model-draft.md` | ✅ | `d5eb3c1` | Caught missing `.env` in `.gitignore` & `"private":"true"` string before committing |
-| **2** | 2026-12-23 | ✅ Passed Review | `BE M1 C3–C4` | `src/app.js`, `src/index.js`, `/health`, `express.Router()`, `src/scripts/async-demo.js` | ✅ | *(commit next)* | Great strict `/^\d+$/` + `isSafeInteger` ID check; Express 5.3 installed; commit + merge to `main` |
-| **3** | — | ⬜ Pending | `BE M1 C5` | In-memory Posts CRUD (`GET/POST/PUT/PATCH/DELETE`, status codes) | ⬜ | — | |
+| **2** | 2026-12-23 | ✅ Committed | `BE M1 C3–C4` | `src/app.js`, `src/index.js`, `/health`, `express.Router()`, `src/scripts/async-demo.js` | ✅ | `bc38a33` | Clean `app.js`/`index.js` split, strict ID regex, `Promise.all` ~3× faster |
+| **3** | 2026-12-24 | ✅ Passed Review | `BE M1 C5` | In-memory Posts CRUD (`GET/POST/PUT/PATCH/DELETE`), Comments nested route + cascade delete, 3-layer split (`routes`/`controllers`/`repositories`) | ✅ | *(commit next)* | All live tests passed incl. cross-post `parentId` guard, 150-char cap, cascade orphan check! Completes `backend` Module 1 |
 | **4** | — | ⬜ Pending | `DB M1 C2–C3` | ER design + `sql/01_schema.sql` (`threadbase` schema + constraints) | ⬜ | — | |
 | **5** | — | ⬜ Pending | `DB M1 C4–C6` | `JSONB`/GIN, indexes, CTE/window query, TX test, `EXPLAIN ANALYZE` | ⬜ | — | |
 | **6** | — | ⬜ Pending | `FS M1 C2–C6` | `client/` React+Vite shell, Router, ErrorBoundary, lazy, Context, RHF, `useReducer` | ⬜ | — | |
@@ -86,3 +86,4 @@
 ## Review Log (Updated After Each Day's Check)
 
 - **Day 1 (`2026-12-22`, `d5eb3c1`) — ✅ Passed:** Clean `main` + `feat/day-01-setup` branches; 6 tracked files, zero `.env` or `learning/` leaks. Key catch: `.env.*` does NOT match `.env`, and `package.json` `"private"` must be boolean `true` (not `"true"`). *(Minor cleanup for later: trim extra blank lines / trailing space after `*.log` in `.gitignore`.)*
+- **Day 2 (`2026-12-23`, `507758d` → merge `bc38a33`) — ✅ Passed:** `app.js`/`index.js` separation verified via ephemeral port import; `/trending` ordered before `/:id`; strict `/^\d+$/` + `isSafeInteger` ID validation; `async-demo.js` printed `sync -> microtask -> task` and `302ms` vs `100ms`. Express `5.3.0` installed. `rogh.js` properly ignored.

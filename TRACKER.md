@@ -8,9 +8,9 @@
 
 ## Overall Progress
 
-- **Current Day:** Day 4 (`✅ Passed Review` — ready to commit `feat/day-04-schema` & merge!)
-- **Days Committed:** `3 / 30`
-- **Last Commit:** `8bbc43e` (Day 3 merged to `main` — `backend` M1 COMPLETE!)
+- **Current Day:** Day 4 (`✅ Committed` — ready for Day 5!)
+- **Days Committed:** `4 / 30`
+- **Last Commit:** `b6e2768` (Day 4 PostgreSQL schema & constraints on `main`)
 
 ---
 
@@ -23,7 +23,7 @@
 | **1** | 2026-12-22 | ✅ Committed | `FS M1 C1` · `BE M1 C1–C2` · `DB M1 C1` | Git repo, `.gitignore`, `.env.example`, `package.json`, `docs/api-contract.md`, `docs/data-model-draft.md` | ✅ | `d5eb3c1` | Caught missing `.env` in `.gitignore` & `"private":"true"` string before committing |
 | **2** | 2026-12-23 | ✅ Committed | `BE M1 C3–C4` | `src/app.js`, `src/index.js`, `/health`, `express.Router()`, `src/scripts/async-demo.js` | ✅ | `bc38a33` | Clean `app.js`/`index.js` split, strict ID regex, `Promise.all` ~3× faster |
 | **3** | 2026-12-24 | ✅ Committed | `BE M1 C5` | In-memory Posts CRUD (`GET/POST/PUT/PATCH/DELETE`), Comments nested route + cascade delete, 3-layer split (`routes`/`controllers`/`repositories`) | ✅ | `8bbc43e` | Completes `backend` Module 1! Cross-post `parentId` guard, 150-char cap, cascade delete all verified |
-| **4** | 2026-12-26 | ✅ Passed Review | `DB M1 C2–C3` | ER design + `sql/01_schema.sql` (`threadbase` schema + constraints) | ✅ | *(commit next)* | All 7 tables + 7 illegal-INSERT tests + cascade delete + clean `TRUNCATE` verified live in Postgres `18.7` |
+| **4** | 2026-12-26 | ✅ Committed | `DB M1 C2–C3` | ER design + `sql/01_schema.sql` (`threadbase` schema + constraints) | ✅ | `b6e2768` | All 7 tables + 7 illegal-INSERT tests + cascade delete + clean `TRUNCATE` verified live in Postgres `18.7` |
 | **5** | — | ⬜ Pending | `DB M1 C4–C6` | `JSONB`/GIN, indexes, CTE/window query, TX test, `EXPLAIN ANALYZE` | ⬜ | — | |
 | **6** | — | ⬜ Pending | `FS M1 C2–C6` | `client/` React+Vite shell, Router, ErrorBoundary, lazy, Context, RHF, `useReducer` | ⬜ | — | |
 
@@ -88,4 +88,4 @@
 - **Day 1 (`2026-12-22`, `d5eb3c1`) — ✅ Passed:** Clean `main` + `feat/day-01-setup` branches; 6 tracked files, zero `.env` or `learning/` leaks. Key catch: `.env.*` does NOT match `.env`, and `package.json` `"private"` must be boolean `true` (not `"true"`). *(Minor cleanup for later: trim extra blank lines / trailing space after `*.log` in `.gitignore`.)*
 - **Day 2 (`2026-12-23`, `507758d` → merge `bc38a33`) — ✅ Passed:** `app.js`/`index.js` separation verified via ephemeral port import; `/trending` ordered before `/:id`; strict `/^\d+$/` + `isSafeInteger` ID validation; `async-demo.js` printed `sync -> microtask -> task` and `302ms` vs `100ms`. Express `5.3.0` installed. `rogh.js` properly ignored.
 - **Day 3 (`2026-12-24`, `359fcba` → merge `8bbc43e`) — ✅ Passed:** Complete 3-layer Posts CRUD + nested Comments + cascade delete + 150-char title cap + cross-post `parentId` guard verified live (`commentsStore.findById(1|2)` returned `null` post-delete). **`backend` Module 1 complete!** *(Minor style notes: redundant `?? []` after `.filter()` in `comments.store.js`, group imports at top of `posts.routes.js`.)*
-- **Day 4 (`2026-12-26`, pending commit) — ✅ Passed:** `sql/01_schema.sql` (`threadbase` schema, 7 tables, `BIGSERIAL`/`BIGINT`, `JSONB DEFAULT '{}'::jsonb`, composite PKs, self-referential composite FK `(parent_id, post_id)` blocking cross-post replies, `CHECK` constraints, `ON DELETE CASCADE`) verified live on PostgreSQL `18.7`; all 7 constraint-break tests rejected with exact expected errors + cascade delete & `TRUNCATE ... RESTART IDENTITY CASCADE` verified. *(Key catches learned: SQL uses single quotes `'{}'` not `"{}"`, valid JSON `'{}'::jsonb` not `'jsonb'::jsonb`, no duplicate inline FK, match composite FK column order, no trailing comma before `)`.)*
+- **Day 4 (`2026-12-26`, `b6e2768`) — ✅ Passed:** `sql/01_schema.sql` (`threadbase` schema, 7 tables, `BIGSERIAL`/`BIGINT`, `JSONB DEFAULT '{}'::jsonb`, composite PKs, self-referential composite FK `(parent_id, post_id)` blocking cross-post replies, `CHECK` constraints, `ON DELETE CASCADE`) verified live on PostgreSQL `18.7`; all 7 constraint-break tests rejected with exact expected errors + cascade delete & `TRUNCATE ... RESTART IDENTITY CASCADE` verified. *(Key catches learned: SQL uses single quotes `'{}'` not `"{}"`, valid JSON `'{}'::jsonb` not `'jsonb'::jsonb`, no duplicate inline FK, match composite FK column order, no trailing comma before `)`.)*

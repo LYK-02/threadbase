@@ -1,0 +1,298 @@
+/* Design tokens: Obsidian Titanium (dark) & Alabaster Studio (light) Apple Liquid Glass */
+
+:root {
+  /* Observed root custom properties (docs/design.md) */
+  --theme-color-light: rgba(0, 0, 0, 0.04);
+  --theme-color: #000000;
+  --100vh: 100vh;
+  --text-color: #000000;
+
+  /* Observed raw palette */
+  --color-black: rgb(0, 0, 0);
+  --color-white: rgb(255, 255, 255);
+  --color-white-30: rgba(255, 255, 255, 0.34);
+  --color-border-light: rgb(246, 246, 246);
+
+  /* Typography */
+  --font-heading: 'Overpass', 'Overpass-SemiBold', system-ui, -apple-system, sans-serif;
+  --font-body: 'gilroy-regular', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    sans-serif;
+
+  --text-section: 36px;
+  --text-section-track: 3.5px;
+  --text-body: 16px;
+  --text-sm: 14px;
+  --text-xs: 12px;
+
+  /* Strict 4-token line-height scale */
+  --lh-display: 1.08;
+  --lh-heading: 1.2;
+  --lh-body: 1.55;
+  --lh-ui: 1;
+
+  /* Observed spacing scale */
+  --space-14: 14px;
+  --space-15: 15px;
+  --space-20: 20px;
+  --space-30: 30px;
+  --space-100: 100px;
+  --space-125: 125px;
+  --space-180: 180px;
+
+  /* Concentric Apple radius scale (outer = inner + padding) */
+  --radius-xs: 10px;
+  --radius-sm: 14px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  /* Derived layout measurements */
+  --container-max: 1280px;
+  --header-height: 76px;
+  --section-pad-y: 80px;
+  --section-pad-x: var(--space-125);
+  --footer-pad-y: var(--space-125);
+  --footer-pad-x: var(--space-100);
+
+  /* Motion (Apple spring curve) */
+  --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --motion-duration: 0.6s;
+  --motion-duration-med: 0.42s;
+  --motion-duration-fast: 0.22s;
+  --motion-ease: var(--ease-apple);
+
+  /* Active theme: Obsidian Titanium (dark default) */
+  --surface-primary: #060709;
+  --surface-inverted: var(--color-white);
+  --surface-subtle: rgba(255, 255, 255, 0.055);
+  --surface-hover: rgba(255, 255, 255, 0.11);
+  --surface-overlay: rgba(14, 15, 19, 0.58);
+
+  --fg-primary: #f5f7fa;
+  --fg-secondary: rgba(235, 240, 246, 0.78);
+  --fg-muted: rgba(214, 222, 232, 0.62);
+  --fg-inverted: #090a0d;
+
+  --border-strong: rgba(246, 248, 252, 0.55);
+  --border-subtle: rgba(255, 255, 255, 0.11);
+  --border-muted: rgba(255, 255, 255, 0.28);
+
+  /* Brand accent (Apple System Blue; swap to #FFFFFF / #090A0D for strict monochrome) */
+  --accent: #0a84ff;
+  --accent-hover: #3395ff;
+  --accent-soft: rgba(10, 132, 255, 0.16);
+  --accent-border: rgba(10, 132, 255, 0.45);
+  --accent-fg: #ffffff;
+  --accent-bg: linear-gradient(180deg, #3395ff 0%, #0a84ff 58%, #006ee0 100%);
+  --accent-bg-hover: linear-gradient(180deg, #4da3ff 0%, #1c8dff 58%, #0a78eb 100%);
+  --accent-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
+    0 2px 8px rgba(10, 132, 255, 0.28),
+    0 10px 26px rgba(10, 132, 255, 0.22);
+  --focus-ring: var(--accent);
+
+  /* Liquid Glass optics — Obsidian Titanium */
+  --glass-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.115) 0%,
+    rgba(203, 213, 225, 0.045) 42%,
+    rgba(255, 255, 255, 0.025) 100%
+  );
+  --glass-bg-strong: linear-gradient(
+    165deg,
+    rgba(30, 32, 38, 0.68) 0%,
+    rgba(12, 13, 17, 0.56) 55%,
+    rgba(22, 24, 30, 0.64) 100%
+  );
+  --glass-bg-hover: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.165) 0%,
+    rgba(226, 232, 240, 0.07) 48%,
+    rgba(255, 255, 255, 0.045) 100%
+  );
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-border-strong: rgba(255, 255, 255, 0.28);
+  --glass-rim: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(226, 232, 240, 0.14) 36%,
+    rgba(148, 163, 184, 0.04) 64%,
+    rgba(255, 255, 255, 0.22) 100%
+  );
+  --glass-rim-hover: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(226, 232, 240, 0.22) 38%,
+    rgba(148, 163, 184, 0.08) 64%,
+    rgba(255, 255, 255, 0.34) 100%
+  );
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 1px 0 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 0 28px rgba(255, 255, 255, 0.025);
+  --glass-blur: blur(32px) saturate(185%) brightness(1.08);
+  --shadow-glass: 0 2px 6px rgba(0, 0, 0, 0.38), 0 18px 46px rgba(0, 0, 0, 0.52);
+  --shadow-lift: 0 4px 10px rgba(0, 0, 0, 0.42), 0 28px 66px rgba(0, 0, 0, 0.66);
+
+  /* Optical light sculptures & quartz grain */
+  --orb-primary: rgba(235, 240, 248, 0.2);
+  --orb-accent: rgba(10, 132, 255, 0.09);
+  --orb-primary-mid: rgba(148, 163, 184, 0.08);
+  --orb-secondary: rgba(203, 213, 225, 0.15);
+  --caustic-ribbon: linear-gradient(
+    125deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.045) 45%,
+    rgba(226, 232, 240, 0.09) 52%,
+    rgba(10, 132, 255, 0.03) 60%,
+    transparent 78%
+  );
+  --grain-opacity: 0.032;
+  --sheen-color: rgba(255, 255, 255, 0.42);
+
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  /* Active theme: Alabaster Studio */
+  --surface-primary: #eef0f4;
+  --surface-inverted: #0d0f14;
+  --surface-subtle: rgba(15, 23, 42, 0.045);
+  --surface-hover: rgba(15, 23, 42, 0.08);
+  --surface-overlay: rgba(255, 255, 255, 0.68);
+
+  --fg-primary: #0b0d12;
+  --fg-secondary: rgba(15, 23, 42, 0.78);
+  --fg-muted: rgba(15, 23, 42, 0.64);
+  --fg-inverted: #f8fafc;
+
+  --border-strong: rgba(11, 13, 18, 0.62);
+  --border-subtle: rgba(15, 23, 42, 0.09);
+  --border-muted: rgba(15, 23, 42, 0.24);
+
+  /* Brand accent (Apple System Blue; swap to #000000 / #FFFFFF for strict monochrome) */
+  --accent: #0071e3;
+  --accent-hover: #0077ed;
+  --accent-soft: rgba(0, 113, 227, 0.12);
+  --accent-border: rgba(0, 113, 227, 0.36);
+  --accent-fg: #ffffff;
+  --accent-bg: linear-gradient(180deg, #1d86f0 0%, #0071e3 60%, #005dc0 100%);
+  --accent-bg-hover: linear-gradient(180deg, #2d91f5 0%, #0077ed 60%, #0066d1 100%);
+  --accent-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
+    0 2px 8px rgba(0, 113, 227, 0.22),
+    0 10px 24px rgba(0, 113, 227, 0.18);
+  --focus-ring: var(--accent);
+
+  /* Liquid Glass optics — Alabaster Studio */
+  --glass-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(246, 248, 251, 0.6) 52%,
+    rgba(235, 239, 245, 0.54) 100%
+  );
+  --glass-bg-strong: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(244, 246, 250, 0.74) 55%,
+    rgba(255, 255, 255, 0.82) 100%
+  );
+  --glass-bg-hover: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(248, 250, 252, 0.78) 55%,
+    rgba(241, 245, 249, 0.74) 100%
+  );
+  --glass-border: rgba(15, 23, 42, 0.08);
+  --glass-border-strong: rgba(15, 23, 42, 0.22);
+  --glass-rim: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(255, 255, 255, 0.55) 32%,
+    rgba(15, 23, 42, 0.1) 66%,
+    rgba(255, 255, 255, 0.78) 100%
+  );
+  --glass-rim-hover: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 0.72) 34%,
+    rgba(15, 23, 42, 0.18) 68%,
+    rgba(255, 255, 255, 0.9) 100%
+  );
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 1px 0 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.05),
+    inset 0 0 24px rgba(255, 255, 255, 0.35);
+  --glass-blur: blur(28px) saturate(180%) brightness(1.04);
+  --shadow-glass: 0 1px 3px rgba(15, 23, 42, 0.055), 0 14px 34px rgba(15, 23, 42, 0.075);
+  --shadow-lift: 0 3px 8px rgba(15, 23, 42, 0.075), 0 24px 50px rgba(15, 23, 42, 0.12);
+
+  /* Optical light sculptures & quartz grain */
+  --orb-primary: rgba(255, 255, 255, 0.96);
+  --orb-accent: rgba(0, 113, 227, 0.065);
+  --orb-primary-mid: rgba(148, 163, 184, 0.18);
+  --orb-secondary: rgba(100, 116, 139, 0.14);
+  --caustic-ribbon: linear-gradient(
+    125deg,
+    transparent 18%,
+    rgba(255, 255, 255, 0.58) 44%,
+    rgba(255, 255, 255, 0.82) 50%,
+    rgba(0, 113, 227, 0.05) 62%,
+    transparent 78%
+  );
+  --grain-opacity: 0.022;
+  --sheen-color: rgba(255, 255, 255, 0.36);
+
+  color-scheme: light;
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --100vh: 100dvh;
+  }
+}
+
+/* Responsive padding adjustments aligned with docs/design.md breakpoints */
+@media (min-width: 1500px) {
+  :root {
+    --section-pad-y: var(--space-100);
+    --footer-pad-y: var(--space-180);
+  }
+}
+
+@media (max-width: 1280px) {
+  :root {
+    --section-pad-x: 72px;
+    --footer-pad-x: 72px;
+  }
+}
+
+@media screen and (max-width: 1024px) {
+  :root {
+    --section-pad-x: 48px;
+    --section-pad-y: 64px;
+    --footer-pad-x: 48px;
+    --footer-pad-y: 80px;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  :root {
+    --section-pad-x: var(--space-20);
+    --section-pad-y: 48px;
+    --footer-pad-x: var(--space-20);
+    --footer-pad-y: 64px;
+    --text-section: 26px;
+    --text-section-track: 2.2px;
+  }
+}
+
+@media screen and (max-width: 380px) {
+  :root {
+    --section-pad-x: var(--space-15);
+    --footer-pad-x: var(--space-15);
+    --text-section: 22px;
+    --text-section-track: 1.8px;
+  }
+}

@@ -8,9 +8,9 @@
 
 ## Overall Progress
 
-- **Current Day:** Day 4 (`✅ Committed` — ready for Day 5!)
-- **Days Committed:** `4 / 30`
-- **Last Commit:** `b6e2768` (Day 4 PostgreSQL schema & constraints on `main`)
+- **Current Day:** Day 5 (`✅ Committed` — ready for Day 6, optional Day 5 slow recap first!)
+- **Days Committed:** `5 / 30`
+- **Last Commit:** `c4f19ea` (Day 5 JSONB/GIN indexes, window/CTE queries, TX & EXPLAIN on `main`)
 
 ---
 
@@ -24,7 +24,7 @@
 | **2** | 2026-12-23 | ✅ Committed | `BE M1 C3–C4` | `src/app.js`, `src/index.js`, `/health`, `express.Router()`, `src/scripts/async-demo.js` | ✅ | `bc38a33` | Clean `app.js`/`index.js` split, strict ID regex, `Promise.all` ~3× faster |
 | **3** | 2026-12-24 | ✅ Committed | `BE M1 C5` | In-memory Posts CRUD (`GET/POST/PUT/PATCH/DELETE`), Comments nested route + cascade delete, 3-layer split (`routes`/`controllers`/`repositories`) | ✅ | `8bbc43e` | Completes `backend` Module 1! Cross-post `parentId` guard, 150-char cap, cascade delete all verified |
 | **4** | 2026-12-26 | ✅ Committed | `DB M1 C2–C3` | ER design + `sql/01_schema.sql` (`threadbase` schema + constraints) | ✅ | `b6e2768` | All 7 tables + 7 illegal-INSERT tests + cascade delete + clean `TRUNCATE` verified live in Postgres `18.7` |
-| **5** | — | ⬜ Pending | `DB M1 C4–C6` | `JSONB`/GIN, indexes, CTE/window query, TX test, `EXPLAIN ANALYZE` | ⬜ | — | |
+| **5** | 2026-12-27 | ✅ Committed | `DB M1 C4–C6` | `JSONB`/GIN, indexes, CTE/window query, TX test, `EXPLAIN ANALYZE` | ✅ | `c4f19ea` | Completes `databases` Module 1! **Needs slow recap** (indexes, window/CTE, TX/EXPLAIN felt foggy — revisit before/alongside Day 6) |
 | **6** | — | ⬜ Pending | `FS M1 C2–C6` | `client/` React+Vite shell, Router, ErrorBoundary, lazy, Context, RHF, `useReducer` | ⬜ | — | |
 
 ### Phase 2 — Module 2: Architecture, Prisma & Integration (Days 7–12)
@@ -78,7 +78,7 @@
 | Course | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **`backend`** | ✅ Days 1–3 | ⬜ Days 7–8 | ⬜ Days 13–14 | ⬜ Days 19–20 | ⬜ Days 25–26 |
-| **`databases`** | ⬜ Days 1, 4–5 | ⬜ Days 9–10 | ⬜ Days 15–16 | ⬜ Days 21–22 | ⬜ Days 27–28 |
+| **`databases`** | ✅ Days 1, 4–5 | ⬜ Days 9–10 | ⬜ Days 15–16 | ⬜ Days 21–22 | ⬜ Days 27–28 |
 | **`fullstack`** | ⬜ Days 1, 6 | ⬜ Days 11–12 | ⬜ Days 17–18 | ⬜ Days 23–24 | ⬜ Days 29–30 |
 
 ---
@@ -89,3 +89,4 @@
 - **Day 2 (`2026-12-23`, `507758d` → merge `bc38a33`) — ✅ Passed:** `app.js`/`index.js` separation verified via ephemeral port import; `/trending` ordered before `/:id`; strict `/^\d+$/` + `isSafeInteger` ID validation; `async-demo.js` printed `sync -> microtask -> task` and `302ms` vs `100ms`. Express `5.3.0` installed. `rogh.js` properly ignored.
 - **Day 3 (`2026-12-24`, `359fcba` → merge `8bbc43e`) — ✅ Passed:** Complete 3-layer Posts CRUD + nested Comments + cascade delete + 150-char title cap + cross-post `parentId` guard verified live (`commentsStore.findById(1|2)` returned `null` post-delete). **`backend` Module 1 complete!** *(Minor style notes: redundant `?? []` after `.filter()` in `comments.store.js`, group imports at top of `posts.routes.js`.)*
 - **Day 4 (`2026-12-26`, `b6e2768`) — ✅ Passed:** `sql/01_schema.sql` (`threadbase` schema, 7 tables, `BIGSERIAL`/`BIGINT`, `JSONB DEFAULT '{}'::jsonb`, composite PKs, self-referential composite FK `(parent_id, post_id)` blocking cross-post replies, `CHECK` constraints, `ON DELETE CASCADE`) verified live on PostgreSQL `18.7`; all 7 constraint-break tests rejected with exact expected errors + cascade delete & `TRUNCATE ... RESTART IDENTITY CASCADE` verified. *(Key catches learned: SQL uses single quotes `'{}'` not `"{}"`, valid JSON `'{}'::jsonb` not `'jsonb'::jsonb`, no duplicate inline FK, match composite FK column order, no trailing comma before `)`.)*
+- **Day 5 (`2026-12-27`, `389dddb` → merge `c4f19ea`) — ✅ Passed:** Added `sql/02_indexes.sql` (4 indexes applied live to `threadbase`), `sql/03_queries.sql` (JSONB operators, window ranking + `LAG()`, 3-step CTE, `WITH RECURSIVE` comments), and `sql/04_tx_and_explain.sql` (`SAVEPOINT`, aborted-TX trap, `FOR UPDATE`, `EXPLAIN (ANALYZE, BUFFERS)`). Verified live on PostgreSQL `18.7` inside rolled-back TX: 50k-row benchmark flipped 4a `Seq Scan` `8.460 ms` → `Index Scan` `0.086 ms` (~98×) and 4b `@>` `18.337 ms` → `Bitmap Heap Scan` `0.086 ms` (~213×), while `->>` skipped GIN at `8.039 ms`; `SAVEPOINT` kept `+1` (undid `+999`); aborted-TX reproduced exact `CHECK` + aborted errors; `FOR UPDATE` vote updated `2 → 3`; safe `DELETE` ran `0.046 ms`. **`databases` Module 1 complete!** *(Minor style notes: uppercase `SET` + add `jsonb_path_ops` comment in `02_indexes.sql`; run `04_tx_and_explain.sql` block-by-block. **Weak spot logged:** user wants a slow, zero-jargon recap of Day 5 concepts.)*

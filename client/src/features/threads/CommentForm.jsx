@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { Button } from '../../shared/ui/Button';
+
+const MAX_COMMENT_LENGTH = 2000;
 
 export function CommentForm({
   onSubmit,
@@ -14,6 +16,7 @@ export function CommentForm({
 }) {
   const [submitError, setSubmitError] = useState('');
   const {
+    control,
     register,
     handleSubmit,
     reset,
@@ -22,6 +25,10 @@ export function CommentForm({
     mode: 'onChange',
     defaultValues: { body: '' },
   });
+
+  const bodyValue = useWatch({ control, name: 'body' }) ?? '';
+  const charCount = String(bodyValue).trim().length;
+  const isOverLimit = charCount > MAX_COMMENT_LENGTH;
 
   const handleFormSubmit = async (values) => {
     setSubmitError('');
@@ -37,18 +44,33 @@ export function CommentForm({
   };
 
   const errorId = `${fieldId}-error`;
+  const submitErrorId = `${fieldId}-submit-error`;
+  const describedBy =
+    [errors.body ? errorId : null, submitError ? submitErrorId : null]
+      .filter(Boolean)
+      .join(' ') || undefined;
 
   return (
-    <form className="form-stack" onSubmit={handleSubmit(handleFormSubmit)} noValidate>
+    <form
+      className={`comment-form form-stack${compact ? ' comment-form--compact' : ''}`}
+      onSubmit={handleSubmit(handleFormSubmit)}
+      noValidate
+    >
       <div className="field">
         <div className="field__label-row">
           <label className="field__label" htmlFor={fieldId}>
-            {compact ? 'Reply' : 'Add Comment'}
+            {compact ? 'Reply' : 'Add a comment'}
           </label>
-          <span className="field__hint">Max 2,000 characters</span>
+          <span
+            className={`field__hint${isOverLimit ? ' field__hint--limit' : ''}`}
+            aria-live="polite"
+          >
+            {charCount.toLocaleString()} / {MAX_COMMENT_LENGTH.toLocaleString()}
+          </span>
         </div>
         <textarea
           id={fieldId}
+          rows={compact ? 3 : 4}
           autoFocus={autoFocus}
           disabled={disabled || isSubmitting}
           placeholder={placeholder}
@@ -56,12 +78,13 @@ export function CommentForm({
             errors.body ? ' field__textarea--error' : ''
           }`}
           aria-invalid={Boolean(errors.body)}
-          aria-describedby={errors.body ? errorId : undefined}
+          aria-describedby={describedBy}
           {...register('body', {
             validate: {
               required: (value) => value.trim().length > 0 || 'Write a reply before posting.',
               maxLength: (value) =>
-                value.trim().length <= 2000 || 'Keep replies to 2,000 characters or fewer.',
+                value.trim().length <= MAX_COMMENT_LENGTH ||
+                'Keep replies to 2,000 characters or fewer.',
             },
           })}
         />
@@ -71,13 +94,13 @@ export function CommentForm({
           </p>
         ) : null}
         {submitError ? (
-          <p className="field__error" role="alert">
+          <p id={submitErrorId} className="field__error" role="alert">
             {submitError}
           </p>
         ) : null}
       </div>
 
-      <div className="post-card__actions">
+      <div className="comment-form__actions">
         <Button
           type="submit"
           variant="primary"
@@ -87,7 +110,13 @@ export function CommentForm({
           {isSubmitting ? 'Posting...' : submitLabel}
         </Button>
         {onCancel ? (
-          <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={isSubmitting}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={onCancel}
+            disabled={isSubmitting}
+          >
             Cancel
           </Button>
         ) : null}

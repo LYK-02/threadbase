@@ -1,17 +1,9 @@
 import * as commentsStore from "../repositories/comments.store.js";
 import * as postsStore from "../repositories/posts.store.js";
-import { parsePositiveId } from "./posts.controller.js";
+import { matchedData } from "express-validator";
 
 export function listComments(req, res) {
-  const postId = parsePositiveId(req.params.postId);
-  if (!postId) {
-    return res.status(400).json({
-      error: {
-        code: "BAD_REQUEST",
-        message: "postId must be a positive integer",
-      },
-    });
-  }
+  const { postId } = matchedData(req, { locations: ["params"] });
   const post = postsStore.findById(postId);
   if (!post) {
     return res.status(404).json({
@@ -22,31 +14,15 @@ export function listComments(req, res) {
     });
   }
 
-  
-  
   const comments = commentsStore.findByPostId(postId);
-  res.status(200).json({ data: comments, meta: { postId, total: comments.length } });
-}
-
-function validateComment(body) {
-  if (typeof body === "string" && body.trim().length > 0) {
-    return { clean: { body: body.trim() } };
-  }
-  return {
-    error: { code: "BAD_REQUEST", message: "body must be a non-empty string" },
-  };
+  res
+    .status(200)
+    .json({ data: comments, meta: { postId, total: comments.length } });
 }
 
 export function createComment(req, res) {
-  const postId = parsePositiveId(req.params.postId);
-  if (!postId) {
-    return res.status(400).json({
-      error: {
-        code: "BAD_REQUEST",
-        message: "postId must be a positive integer",
-      },
-    });
-  }
+  const { postId } = matchedData(req, { locations: ["params"] });
+
   const post = postsStore.findById(postId);
   if (!post) {
     return res.status(404).json({
@@ -57,40 +33,24 @@ export function createComment(req, res) {
     });
   }
 
-  const { body, parentId = null } = req.body ?? {};
-  const { error, clean } = validateComment(body);
-  if (error) {
-    return res.status(400).json({ error });
-  }
+  const { body, parentId = null } = matchedData(req, { locations: ["body"] });
 
   if (parentId !== null) {
-    if (
-      typeof parentId !== "number" ||
-      !Number.isSafeInteger(parentId) ||
-      parentId <= 0
-    ) {
+   
+
+    const parentComment = commentsStore.findById(parentId);
+
+    if (!parentComment || parentComment.postId !== postId) {
       return res.status(400).json({
         error: {
           code: "BAD_REQUEST",
-          message: "parentId must be a positive integer",
+          message:
+            "parentId must refer to an existing comment on the same post",
         },
       });
     }
+  }
 
-      const parentComment = commentsStore.findById(parentId);
-
-      if (!parentComment || parentComment.postId !== postId) {
-        return res.status(400).json({
-          error: {
-            code: "BAD_REQUEST",
-            message:
-              "parentId must refer to an existing comment on the same post",
-          },
-        });
-      }
-    }
-
-
-  const comment = commentsStore.create({ postId, body: clean.body, parentId });
+  const comment = commentsStore.create({ postId, body, parentId });
   res.status(201).json({ data: comment });
 }

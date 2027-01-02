@@ -27,7 +27,7 @@ export function ThemeProvider({ children }) {
   );
 
   const toggleTheme = useCallback(() => {
-    setStoredTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    setStoredTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   }, [setStoredTheme]);
 
   const value = useMemo(

@@ -72,6 +72,7 @@ function TabsList({ className = '', ariaLabel, 'aria-label': nativeAriaLabel, ch
   return (
     <div
       role="tablist"
+      aria-orientation="horizontal"
       aria-label={nativeAriaLabel ?? ariaLabel}
       className={classes}
       onKeyDown={handleKeyDown}
@@ -98,7 +99,9 @@ function TabsTab({ value, className = '', disabled = false, children }) {
       tabIndex={isSelected ? 0 : -1}
       disabled={disabled}
       className={classes}
-      onClick={() => setActiveTab(value)}
+      onClick={() => {
+        if (!disabled) setActiveTab(value);
+      }}
     >
       {children}
     </button>

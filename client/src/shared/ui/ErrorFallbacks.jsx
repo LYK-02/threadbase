@@ -19,10 +19,10 @@ export function RouteErrorFallback({
       <div className="section__inner">
         <div className="state-panel" role="alert">
           <p className="heading-eyebrow">View Error</p>
-          <h2 className="heading-section">{title}</h2>
+          <h2 className="heading-section state-panel__title">{title}</h2>
           <p className="state-panel__copy">{description}</p>
           {message && <pre className="state-panel__code">{message}</pre>}
-          <div className="hero__cta-row" style={{ marginTop: '10px' }}>
+          <div className="state-panel__actions">
             {resetErrorBoundary && (
               <Button variant="primary" onClick={resetErrorBoundary}>
                 Retry View
@@ -44,7 +44,7 @@ export function PageErrorFallback({
   error,
   resetErrorBoundary,
   title = 'This page hit an error',
-  description = 'The header, sidebar, and footer still work. Retry this page or return to the feed.',
+  description = 'Navigation and other pages still work. Retry this page or return to the feed.',
 }) {
   const message = getErrorMessage(error);
 
@@ -53,10 +53,10 @@ export function PageErrorFallback({
       <div className="section__inner">
         <div className="state-panel" role="alert">
           <p className="heading-eyebrow">Page Error</p>
-          <h2 className="heading-section">{title}</h2>
+          <h2 className="heading-section state-panel__title">{title}</h2>
           <p className="state-panel__copy">{description}</p>
           {message && <pre className="state-panel__code">{message}</pre>}
-          <div className="hero__cta-row" style={{ marginTop: '10px' }}>
+          <div className="state-panel__actions">
             {resetErrorBoundary && (
               <Button variant="primary" onClick={resetErrorBoundary}>
                 Retry Page
@@ -83,11 +83,11 @@ export function SectionErrorFallback({
   return (
     <div className="state-panel" role="alert">
       <p className="heading-eyebrow">Section Error</p>
-      <h3 className="heading-sub">{title}</h3>
+      <h3 className="heading-sub state-panel__title">{title}</h3>
       <p className="state-panel__copy">{description}</p>
       {message && <pre className="state-panel__code">{message}</pre>}
       {resetErrorBoundary && (
-        <div style={{ marginTop: '8px' }}>
+        <div className="state-panel__actions">
           <Button variant="primary" onClick={resetErrorBoundary}>
             Retry Section
           </Button>
@@ -101,15 +101,13 @@ export function CardErrorFallback({ error, resetErrorBoundary }) {
   const message = getErrorMessage(error);
 
   return (
-    <article className="card post-card" role="alert">
+    <article className="card card--bordered post-card post-card--error" role="alert">
       <div className="post-meta">
         <span className="post-meta__badge">Error</span>
       </div>
       <div className="post-card__body-wrap">
         <p className="heading-eyebrow">Card Error</p>
-        <h3 className="heading-sub" style={{ marginTop: '6px' }}>
-          Could not render this thread
-        </h3>
+        <h3 className="heading-sub card-error__title">Could not render this thread</h3>
         <p className="post-card__excerpt">
           Other threads, navigation, and filters still work.
           {message ? ` (${message})` : ''}
@@ -130,17 +128,15 @@ export function RootErrorFallback({ error, resetErrorBoundary }) {
   const message = getErrorMessage(error);
 
   return (
-    <main className="app-shell">
+    <main className="app-shell app-shell--error">
       <section className="section">
         <div className="section__inner">
           <div className="state-panel" role="alert">
             <p className="heading-eyebrow">Application Error</p>
-            <h1 className="heading-section">Threadbase hit an error</h1>
-            <p className="state-panel__copy">
-              Try again, or reload the feed.
-            </p>
+            <h1 className="heading-section state-panel__title">Threadbase hit an error</h1>
+            <p className="state-panel__copy">Try again, or reload the feed.</p>
             {message && <pre className="state-panel__code">{message}</pre>}
-            <div className="hero__cta-row" style={{ marginTop: '10px' }}>
+            <div className="state-panel__actions">
               {resetErrorBoundary && (
                 <Button variant="primary" onClick={resetErrorBoundary}>
                   Try Again
@@ -157,13 +153,24 @@ export function RootErrorFallback({ error, resetErrorBoundary }) {
   );
 }
 
-export function EmptyState({ eyebrow = 'No Results', title, description, action }) {
+export function EmptyState({
+  eyebrow = 'No Results',
+  title,
+  description,
+  action,
+  headingAs: HeadingTag = 'h2',
+}) {
+  const titleClass =
+    HeadingTag === 'h1'
+      ? 'heading-section state-panel__title'
+      : 'heading-sub state-panel__title';
+
   return (
     <div className="state-panel">
       <p className="heading-eyebrow">{eyebrow}</p>
-      <h3 className="heading-sub">{title}</h3>
+      <HeadingTag className={titleClass}>{title}</HeadingTag>
       {description && <p className="state-panel__copy">{description}</p>}
-      {action && <div style={{ marginTop: '8px' }}>{action}</div>}
+      {action && <div className="state-panel__actions">{action}</div>}
     </div>
   );
 }

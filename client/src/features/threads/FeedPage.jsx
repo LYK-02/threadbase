@@ -153,246 +153,239 @@ export function FeedPage() {
     return preferred?.id ?? visibleThreads[0]?.id ?? null;
   }, [visibleThreads]);
 
+  const totalThreadCount =
+    isFeedLoading && !hasActiveFilters && typeof outletContext.totalThreads === 'number'
+      ? outletContext.totalThreads
+      : visibleThreads.length;
+
+  const topTopic = useMemo(() => {
+    if (outletContext.activeTopicHint && outletContext.activeTopicHint !== 'All topics') {
+      return outletContext.activeTopicHint;
+    }
+    if (tags.length === 0) return null;
+    const sorted = [...tags].sort((a, b) => Number(b.count || 0) - Number(a.count || 0));
+    return sorted[0]?.name || null;
+  }, [outletContext.activeTopicHint, tags]);
+
   return (
-    <>
-      <section className="hero">
-        <div className="hero__inner">
-          <div>
-            <p className="heading-eyebrow">
-              {outletContext.activeTopicHint || 'Engineering Forum'}
+    <div className="feed-page">
+      <section className="feed-header" aria-label="Feed overview">
+        <div className="feed-header__top">
+          <div className="feed-header__intro">
+            <h1 className="feed-header__title">Feed</h1>
+            <p className="feed-header__summary">
+              <span>
+                {totalThreadCount} {totalThreadCount === 1 ? 'thread' : 'threads'}
+              </span>
+              <span className="feed-header__sep" aria-hidden="true">
+                ·
+              </span>
+              <span>
+                {visibleReplyCount} {visibleReplyCount === 1 ? 'reply' : 'replies'}
+              </span>
+              {topTopic ? (
+                <>
+                  <span className="feed-header__sep" aria-hidden="true">
+                    ·
+                  </span>
+                  <span>Top: #{topTopic}</span>
+                </>
+              ) : null}
             </p>
-            <h1 className="hero__title">Notes on databases, APIs, and frontend architecture.</h1>
-            <p className="hero__copy">
-              Write up benchmarks, schema decisions, and UI tradeoffs, then discuss them with the
-              team.
-            </p>
-            <div className="hero__cta-row">
-              <Button as={Link} to="/threads/new" variant="primary">
-                New Thread
-              </Button>
-              <Button as="a" href="#feed" variant="outline">
-                Browse Feed
-              </Button>
-            </div>
           </div>
 
-          <div className="hero__metrics" aria-label="Forum metrics">
-            <div className="hero__metric">
-              <span className="hero__metric-value">
-                {isFeedLoading &&
-                !hasActiveFilters &&
-                typeof outletContext.totalThreads === 'number'
-                  ? outletContext.totalThreads
-                  : visibleThreads.length}
-              </span>
-              <span className="hero__metric-label">Threads</span>
-            </div>
-            <div className="hero__metric">
-              <span className="hero__metric-value">{tags.length}</span>
-              <span className="hero__metric-label">Topics</span>
-            </div>
-            <div className="hero__metric">
-              <span className="hero__metric-value">{visibleReplyCount}</span>
-              <span className="hero__metric-label">Replies</span>
-            </div>
-          </div>
+          <Button as={Link} to="/threads/new" variant="primary" size="sm" className="feed-header__cta">
+            New Thread
+          </Button>
         </div>
+
+        <p className="feed-header__tagline">
+          Notes on databases, APIs, and frontend architecture.
+        </p>
       </section>
 
-      <section id="feed" className="section section--tight">
-        <div className="section__inner">
-          {createdNotice ? (
-            <div className="inline-notice" role="status">
-              <span>Published: {createdNotice.title}</span>
-              <div className="post-card__actions">
-                {createdNotice.id ? (
-                  <Button as={Link} to={`/threads/${createdNotice.id}`} variant="outline" size="sm">
-                    Open Thread
-                  </Button>
-                ) : null}
-                <Button variant="ghost" size="sm" onClick={dismissCreatedNotice}>
-                  Dismiss
+      <section id="feed" className="feed-section">
+        <h2 className="sr-only">Discussions</h2>
+        {createdNotice ? (
+          <div className="inline-notice" role="status">
+            <span>Published: {createdNotice.title}</span>
+            <div className="inline-notice__actions">
+              {createdNotice.id ? (
+                <Button as={Link} to={`/threads/${createdNotice.id}`} variant="outline" size="sm">
+                  Open Thread
                 </Button>
-              </div>
-            </div>
-          ) : null}
-
-          {notice ? (
-            <div className="inline-notice" role="status">
-              <span>{notice}</span>
-              <Button variant="ghost" size="sm" onClick={() => setNotice('')}>
+              ) : null}
+              <Button variant="ghost" size="sm" onClick={dismissCreatedNotice}>
                 Dismiss
               </Button>
             </div>
-          ) : null}
+          </div>
+        ) : null}
 
-          <Tabs defaultValue="threads">
-            <div className="section__head">
-              <div>
-                <p className="heading-eyebrow">Feed</p>
-                <h2 className="heading-section">Discussions</h2>
-              </div>
+        {notice ? (
+          <div className="inline-notice" role="status">
+            <span>{notice}</span>
+            <Button variant="ghost" size="sm" onClick={() => setNotice('')}>
+              Dismiss
+            </Button>
+          </div>
+        ) : null}
 
-              <Tabs.List ariaLabel="Feed views">
-                <Tabs.Tab value="threads">Threads ({visibleThreads.length})</Tabs.Tab>
-                <Tabs.Tab value="guidelines">Guidelines ({guidelines.length})</Tabs.Tab>
-              </Tabs.List>
-            </div>
+        <Tabs defaultValue="threads">
+          <div className="feed-tabs-head">
+            <Tabs.List ariaLabel="Feed views">
+              <Tabs.Tab value="threads">Threads ({visibleThreads.length})</Tabs.Tab>
+              <Tabs.Tab value="guidelines">Guidelines ({guidelines.length})</Tabs.Tab>
+            </Tabs.List>
+          </div>
 
-            <Tabs.Panel value="threads">
-              <FeedToolbar
-                query={filters.query}
-                sort={filters.sort}
-                activeTag={filters.tag}
-                tags={tags}
-                onFieldChange={setField}
-                onTagToggle={toggleTag}
-                onReset={resetFilters}
-                hasActiveFilters={hasActiveFilters}
-              />
+          <Tabs.Panel value="threads">
+            <FeedToolbar
+              query={filters.query}
+              sort={filters.sort}
+              activeTag={filters.tag}
+              tags={tags}
+              onFieldChange={setField}
+              onTagToggle={toggleTag}
+              onReset={resetFilters}
+              hasActiveFilters={hasActiveFilters}
+              resultCount={visibleThreads.length}
+            />
 
-              <ErrorBoundary
-                FallbackComponent={SectionErrorFallback}
-                resetKeys={[debouncedQuery, filters.tag, filters.sort, visibleThreads.length]}
-                onReset={refetchFeed}
-              >
-                {isFeedLoading ? (
-                  <FeedSkeleton />
-                ) : isFeedError ? (
-                  <SectionErrorFallback
-                    title="Could not load threads"
-                    description="Retry to fetch the feed again."
-                    error={feedError}
-                    resetErrorBoundary={refetchFeed}
-                  />
-                ) : visibleThreads.length === 0 ? (
-                  <EmptyState
-                    title="No matching threads"
-                    description={
-                      hasActiveFilters
-                        ? 'Try a different search, topic, or sort order.'
-                        : 'No threads yet.'
-                    }
-                    action={
-                      hasActiveFilters ? (
-                        <Button variant="outline" onClick={resetFilters}>
-                          Reset Filters
-                        </Button>
-                      ) : (
-                        <Button as={Link} to="/threads/new" variant="primary">
-                          Start First Thread
-                        </Button>
-                      )
-                    }
-                  />
-                ) : (
-                  <div className="post-list">
-                    {visibleThreads.map((thread) => (
-                      <ErrorBoundary
-                        key={thread.id}
-                        FallbackComponent={CardErrorFallback}
-                        resetKeys={[thread.id, breakCardId]}
-                        onReset={clearBreakCard}
-                      >
-                        <ThreadCard
-                          thread={thread}
-                          userVote={getUserVote(thread.id)}
-                          bookmarked={isBookmarked(thread.id)}
-                          onVote={handleVote}
-                          onToggleBookmark={toggleBookmark}
-                          onTagClick={toggleTag}
-                          activeTag={filters.tag}
-                          shouldThrow={breakCardId === thread.id}
-                        />
-                      </ErrorBoundary>
-                    ))}
-                  </div>
-                )}
-              </ErrorBoundary>
-
-              {demoBreakTargetId !== null || breakCardId !== null ? (
-                <div className="post-card__footer" style={{ marginTop: 'var(--space-20)' }}>
-                  <span className="post-meta">Test card error isolation:</span>
-                  {breakCardId !== null ? (
-                    <Button variant="outline" size="sm" onClick={clearBreakCard}>
-                      Clear ?breakCard={breakCardId}
-                    </Button>
-                  ) : (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => triggerBreakCard(demoBreakTargetId)}
-                    >
-                      Break card #{demoBreakTargetId}
-                    </Button>
-                  )}
-                </div>
-              ) : null}
-            </Tabs.Panel>
-
-            <Tabs.Panel value="guidelines">
-              {isGuidelinesLoading ? (
+            <ErrorBoundary
+              FallbackComponent={SectionErrorFallback}
+              resetKeys={[debouncedQuery, filters.tag, filters.sort, visibleThreads.length]}
+              onReset={refetchFeed}
+            >
+              {isFeedLoading ? (
                 <FeedSkeleton />
-              ) : isGuidelinesError ? (
+              ) : isFeedError ? (
                 <SectionErrorFallback
-                  title="Could not load guidelines"
-                  description="Retry to fetch the guidelines again."
-                  error={guidelinesError}
-                  resetErrorBoundary={refetchGuidelines}
+                  title="Could not load threads"
+                  description="Retry to fetch the feed again."
+                  error={feedError}
+                  resetErrorBoundary={refetchFeed}
+                />
+              ) : visibleThreads.length === 0 ? (
+                <EmptyState
+                  title="No matching threads"
+                  description={
+                    hasActiveFilters
+                      ? 'Try a different search, topic, or sort order.'
+                      : 'No threads yet.'
+                  }
+                  action={
+                    hasActiveFilters ? (
+                      <Button variant="outline" onClick={resetFilters}>
+                        Reset Filters
+                      </Button>
+                    ) : (
+                      <Button as={Link} to="/threads/new" variant="primary">
+                        Start First Thread
+                      </Button>
+                    )
+                  }
                 />
               ) : (
-                <div className="form-stack">
-                  {guidelines.map((item) => (
-                    <Card key={item.id} bordered>
-                      <p className="heading-eyebrow">{item.id}</p>
-                      <h3 className="preview-card__title">{item.title}</h3>
-                      <p className="preview-card__body">{item.body}</p>
-                    </Card>
+                <div className="post-list">
+                  {visibleThreads.map((thread) => (
+                    <ErrorBoundary
+                      key={thread.id}
+                      FallbackComponent={CardErrorFallback}
+                      resetKeys={[thread.id, breakCardId]}
+                      onReset={clearBreakCard}
+                    >
+                      <ThreadCard
+                        thread={thread}
+                        userVote={getUserVote(thread.id)}
+                        bookmarked={isBookmarked(thread.id)}
+                        onVote={handleVote}
+                        onToggleBookmark={toggleBookmark}
+                        onTagClick={toggleTag}
+                        activeTag={filters.tag}
+                        shouldThrow={breakCardId === thread.id}
+                      />
+                    </ErrorBoundary>
                   ))}
                 </div>
               )}
-            </Tabs.Panel>
-          </Tabs>
-        </div>
-      </section>
+            </ErrorBoundary>
 
-      <section className="section section--tight">
-        <div className="section__inner">
-          <Tabs defaultValue="notes">
-            <div className="section__head">
-              <div>
-                <p className="heading-eyebrow">Docs</p>
-                <h2 className="heading-sub">API &amp; Behavior</h2>
+            {demoBreakTargetId !== null || breakCardId !== null ? (
+              <div className="feed-debug-bar">
+                <span className="post-meta">Test card error isolation:</span>
+                {breakCardId !== null ? (
+                  <Button variant="outline" size="sm" onClick={clearBreakCard}>
+                    Clear ?breakCard={breakCardId}
+                  </Button>
+                ) : (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => triggerBreakCard(demoBreakTargetId)}
+                  >
+                    Break card #{demoBreakTargetId}
+                  </Button>
+                )}
               </div>
+            ) : null}
+          </Tabs.Panel>
 
-              <Tabs.List ariaLabel="Reference views">
-                <Tabs.Tab value="notes">Behavior</Tabs.Tab>
-                <Tabs.Tab value="contract">API Sample</Tabs.Tab>
-              </Tabs.List>
-            </div>
-
-            <Tabs.Panel value="notes">
-              <Card bordered>
-                <p className="heading-eyebrow">Local State</p>
-                <h3 className="preview-card__title">Filters, Votes, and Bookmarks</h3>
-                <p className="preview-card__body">
-                  Search waits 300ms after you stop typing before filtering. Repeating a vote
-                  clears it, switching flips the delta, and saved thread IDs persist in
-                  localStorage.
-                </p>
-              </Card>
-            </Tabs.Panel>
-
-            <Tabs.Panel value="contract">
-              <Card bordered>
-                <p className="heading-eyebrow">GET /api/v1/posts</p>
-                <h3 className="preview-card__title">Response Shape</h3>
-                <pre className="state-panel__code">{CONTRACT_SAMPLE}</pre>
-              </Card>
-            </Tabs.Panel>
-          </Tabs>
-        </div>
+          <Tabs.Panel value="guidelines">
+            {isGuidelinesLoading ? (
+              <FeedSkeleton />
+            ) : isGuidelinesError ? (
+              <SectionErrorFallback
+                title="Could not load guidelines"
+                description="Retry to fetch the guidelines again."
+                error={guidelinesError}
+                resetErrorBoundary={refetchGuidelines}
+              />
+            ) : (
+              <div className="feed-guidelines">
+                {guidelines.map((item) => (
+                  <Card key={item.id} bordered className="feed-note-card">
+                    <p className="heading-eyebrow">{item.id}</p>
+                    <h3 className="preview-card__title">{item.title}</h3>
+                    <p className="preview-card__body">{item.body}</p>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </Tabs.Panel>
+        </Tabs>
       </section>
-    </>
+
+      <section className="feed-reference" aria-label="API and behavior reference">
+        <Tabs defaultValue="notes">
+          <div className="feed-reference__head">
+            <h2 className="feed-reference__title">API &amp; Behavior</h2>
+            <Tabs.List ariaLabel="Reference views">
+              <Tabs.Tab value="notes">Behavior</Tabs.Tab>
+              <Tabs.Tab value="contract">API Sample</Tabs.Tab>
+            </Tabs.List>
+          </div>
+
+          <Tabs.Panel value="notes">
+            <Card bordered className="feed-note-card">
+              <p className="heading-eyebrow">Local State</p>
+              <h3 className="preview-card__title">Filters, Votes, and Bookmarks</h3>
+              <p className="preview-card__body">
+                Search waits 300ms after you stop typing before filtering. Repeating a vote clears
+                it, switching flips the delta, and saved thread IDs persist in localStorage.
+              </p>
+            </Card>
+          </Tabs.Panel>
+
+          <Tabs.Panel value="contract">
+            <Card bordered className="feed-note-card">
+              <p className="heading-eyebrow">GET /api/v1/posts</p>
+              <h3 className="preview-card__title">Response Shape</h3>
+              <pre className="state-panel__code">{CONTRACT_SAMPLE}</pre>
+            </Card>
+          </Tabs.Panel>
+        </Tabs>
+      </section>
+    </div>
   );
 }

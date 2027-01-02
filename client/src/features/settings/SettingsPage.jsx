@@ -1,37 +1,44 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm, useWatch } from 'react-hook-form';
-import { useTheme } from '../../shared/context/ThemeContext';
-import { useAuth } from '../../shared/context/AuthContext';
-import { useLocalStorage } from '../../shared/hooks/useLocalStorage';
-import { Card } from '../../shared/ui/Card';
-import { Button } from '../../shared/ui/Button';
-import { Tabs } from '../../shared/ui/Tabs';
-
 import { BOOKMARKS_STORAGE_KEY, THEME_STORAGE_KEY } from '../../shared/constants';
+import { useAuth } from '../../shared/context/AuthContext';
+import { useTheme } from '../../shared/context/ThemeContext';
+import { useLocalStorage } from '../../shared/hooks/useLocalStorage';
+import { Button } from '../../shared/ui/Button';
+import { Card } from '../../shared/ui/Card';
+import { Tabs } from '../../shared/ui/Tabs';
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9._-]+$/;
 
 const THEME_TOKENS = {
   dark: {
     label: 'Dark',
-    name: 'Obsidian Titanium',
-    surface: '#060709',
-    surfaceCss: 'rgb(6, 7, 9)',
-    ink: '#f5f7fa',
-    inkCss: 'rgb(245, 247, 250)',
-    muted: 'rgba(214, 222, 232, 0.62)',
-    borderDisplay: 'rgba(255, 255, 255, 0.28) (--border-muted)',
+    name: 'Obsidian Monochrome',
+    canvas: '#161718',
+    surface: '#1b1c1d',
+    elevated: '#232525',
+    hover: '#363737',
+    ink: '#eeeeee',
+    inkSecondary: '#b8b9bb',
+    muted: '#8f9193',
+    border: 'rgba(255, 255, 255, 0.1)',
+    borderStrong: 'rgba(255, 255, 255, 0.22)',
+    cta: '#eeeeee / #161718',
   },
   light: {
     label: 'Light',
-    name: 'Alabaster Studio',
-    surface: '#eef0f4',
-    surfaceCss: 'rgb(238, 240, 244)',
-    ink: '#0b0d12',
-    inkCss: 'rgb(11, 13, 18)',
-    muted: 'rgba(15, 23, 42, 0.64)',
-    borderDisplay: 'rgba(15, 23, 42, 0.24) (--border-muted)',
+    name: 'Paper Monochrome',
+    canvas: '#ffffff',
+    surface: '#ffffff',
+    elevated: '#f4f4f4',
+    hover: '#ebebeb',
+    ink: '#161718',
+    inkSecondary: '#4a4b4d',
+    muted: '#66686a',
+    border: 'rgba(0, 0, 0, 0.1)',
+    borderStrong: 'rgba(0, 0, 0, 0.22)',
+    cta: '#161718 / #ffffff',
   },
 };
 
@@ -53,120 +60,134 @@ function AppearancePanel() {
   const { theme, isDark, setTheme, toggleTheme } = useTheme();
   const activeTokens = isDark ? THEME_TOKENS.dark : THEME_TOKENS.light;
 
+  const tokenRows = [
+    {
+      label: isDark ? 'Obsidian (Canvas)' : 'Paper (Canvas)',
+      value: activeTokens.canvas,
+      swatch: activeTokens.canvas,
+    },
+    { label: 'Surface', value: activeTokens.surface, swatch: activeTokens.surface },
+    { label: 'Elevated', value: activeTokens.elevated, swatch: activeTokens.elevated },
+    { label: 'Hover', value: activeTokens.hover, swatch: activeTokens.hover },
+    { label: 'Text', value: activeTokens.ink, swatch: activeTokens.ink },
+    { label: 'Secondary', value: activeTokens.inkSecondary, swatch: activeTokens.inkSecondary },
+    { label: 'Muted', value: activeTokens.muted, swatch: activeTokens.muted },
+    { label: 'Border', value: activeTokens.border },
+    { label: 'Border Strong', value: activeTokens.borderStrong },
+    { label: 'Primary CTA', value: activeTokens.cta },
+    { label: 'Serif', value: 'Spectral' },
+    { label: 'Sans', value: 'system-ui' },
+  ];
+
   return (
-    <div className="form-grid">
-      <Card bordered>
+    <div className="settings-grid">
+      <Card bordered className="settings-card">
         <p className="heading-eyebrow">Display</p>
-        <h2 className="heading-sub" style={{ marginTop: '10px' }}>
-          Theme
-        </h2>
-        <p className="section__lead" style={{ marginBottom: '24px' }}>
-          Choose Obsidian Titanium dark (#060709) or Alabaster Studio light (#eef0f4). Your choice
-          saves in this browser.
+        <h2 className="heading-sub settings-card__title">Theme</h2>
+        <p className="settings-card__lead">
+          Choose Obsidian dark ({THEME_TOKENS.dark.canvas}) or Paper light (
+          {THEME_TOKENS.light.canvas}). Your preference saves in this browser.
         </p>
 
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            gap: '14px',
-            marginBottom: '28px',
-          }}
-        >
-          <div className="segmented" role="group" aria-label="Select theme polarity">
-            <button
-              type="button"
-              className={`segmented__btn${isDark ? ' segmented__btn--active' : ''}`}
-              aria-pressed={isDark}
-              onClick={() => setTheme('dark')}
-            >
-              Dark #060709
-            </button>
-            <button
-              type="button"
-              className={`segmented__btn${!isDark ? ' segmented__btn--active' : ''}`}
-              aria-pressed={!isDark}
-              onClick={() => setTheme('light')}
-            >
-              Light #eef0f4
-            </button>
-          </div>
+        <div className="theme-cards" role="group" aria-label="Select theme polarity">
+          <button
+            type="button"
+            className={`theme-card${isDark ? ' theme-card--active' : ''}`}
+            aria-pressed={isDark}
+            onClick={() => setTheme('dark')}
+          >
+            <span className="theme-card__swatch theme-card__swatch--dark" aria-hidden="true">
+              <span className="theme-card__swatch-rail" />
+              <span className="theme-card__swatch-main">
+                <span className="theme-card__swatch-card">
+                  <span className="theme-card__swatch-line" />
+                  <span className="theme-card__swatch-line theme-card__swatch-line--muted" />
+                </span>
+              </span>
+            </span>
+            <span className="theme-card__meta">
+              <span className="theme-card__label">Dark</span>
+              <span className="theme-card__hex">{THEME_TOKENS.dark.canvas}</span>
+              {isDark ? <span className="theme-card__status">Active</span> : null}
+            </span>
+          </button>
 
+          <button
+            type="button"
+            className={`theme-card${!isDark ? ' theme-card--active' : ''}`}
+            aria-pressed={!isDark}
+            onClick={() => setTheme('light')}
+          >
+            <span className="theme-card__swatch theme-card__swatch--light" aria-hidden="true">
+              <span className="theme-card__swatch-rail" />
+              <span className="theme-card__swatch-main">
+                <span className="theme-card__swatch-card">
+                  <span className="theme-card__swatch-line" />
+                  <span className="theme-card__swatch-line theme-card__swatch-line--muted" />
+                </span>
+              </span>
+            </span>
+            <span className="theme-card__meta">
+              <span className="theme-card__label">Light</span>
+              <span className="theme-card__hex">{THEME_TOKENS.light.canvas}</span>
+              {!isDark ? <span className="theme-card__status">Active</span> : null}
+            </span>
+          </button>
+        </div>
+
+        <div className="settings-card__actions">
           <Button type="button" variant="outline" size="sm" onClick={toggleTheme}>
-            <span className="theme-toggle__dot" aria-hidden="true" />
             {isDark ? 'Switch To Light' : 'Switch To Dark'}
           </Button>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <div className="detail-sidebar__row">
-            <span className="detail-sidebar__label">Active Mode</span>
-            <span className="detail-sidebar__value">
+        <div className="settings-kv">
+          <div className="settings-kv__row">
+            <span className="settings-kv__label">Active Mode</span>
+            <span className="settings-kv__value">
               {activeTokens.label} ({theme})
             </span>
           </div>
-          <div className="detail-sidebar__row">
-            <span className="detail-sidebar__label">Storage Key</span>
-            <span className="detail-sidebar__value">{THEME_STORAGE_KEY}</span>
+          <div className="settings-kv__row">
+            <span className="settings-kv__label">Storage Key</span>
+            <span className="settings-kv__value">{THEME_STORAGE_KEY}</span>
           </div>
-          <div className="detail-sidebar__row">
-            <span className="detail-sidebar__label">Transition</span>
-            <span className="detail-sidebar__value">0.6s ease-in-out</span>
+          <div className="settings-kv__row">
+            <span className="settings-kv__label">Motion</span>
+            <span className="settings-kv__value">150ms–250ms ease</span>
           </div>
         </div>
       </Card>
 
-      <Card bordered>
-        <p className="heading-eyebrow">Preview</p>
-        <div
-          style={{
-            marginTop: '16px',
-            padding: '24px',
-            backgroundColor: 'var(--surface-primary)',
-            color: 'var(--fg-primary)',
-            border: '1px solid var(--border-muted)',
-            transition:
-              'background-color var(--motion-duration) var(--motion-ease), color var(--motion-duration) var(--motion-ease)',
-          }}
-        >
-          <p className="heading-eyebrow">Overpass / 600 / 3px</p>
-          <h3 className="preview-card__title" style={{ marginTop: '12px' }}>
-            {activeTokens.name}
-          </h3>
-          <p className="preview-card__body">
-            Plus Jakarta Sans / 16px / 400. Sample body text showing contrast and readability in the
-            active theme.
+      <Card bordered className="settings-card">
+        <p className="heading-eyebrow">Design System</p>
+        <h2 className="heading-sub settings-card__title">Monochrome Tokens</h2>
+
+        <div className="settings-token-preview">
+          <p className="heading-eyebrow">Spectral / system-ui</p>
+          <h3 className="settings-token-preview__title">{activeTokens.name}</h3>
+          <p className="settings-token-preview__body">
+            Pure monochrome surfaces, subtle hairlines, Spectral serif headlines, and system-ui
+            reading copy for calm contrast in both themes.
           </p>
-          <div
-            style={{
-              marginTop: '20px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '10px',
-            }}
-          >
-            <div className="detail-sidebar__row">
-              <span className="detail-sidebar__label">Surface</span>
-              <span className="detail-sidebar__value">
-                {activeTokens.surfaceCss} ({activeTokens.surface})
+        </div>
+
+        <div className="settings-kv">
+          {tokenRows.map((row) => (
+            <div key={row.label} className="settings-kv__row">
+              <span className="settings-kv__label">{row.label}</span>
+              <span className="settings-kv__value">
+                {row.swatch ? (
+                  <span
+                    className="settings-kv__swatch"
+                    style={{ backgroundColor: row.swatch }}
+                    aria-hidden="true"
+                  />
+                ) : null}
+                {row.value}
               </span>
             </div>
-            <div className="detail-sidebar__row">
-              <span className="detail-sidebar__label">Text Primary</span>
-              <span className="detail-sidebar__value">
-                {activeTokens.inkCss} ({activeTokens.ink})
-              </span>
-            </div>
-            <div className="detail-sidebar__row">
-              <span className="detail-sidebar__label">Text Muted</span>
-              <span className="detail-sidebar__value">{activeTokens.muted}</span>
-            </div>
-            <div className="detail-sidebar__row">
-              <span className="detail-sidebar__label">Border</span>
-              <span className="detail-sidebar__value">{activeTokens.borderDisplay}</span>
-            </div>
-          </div>
+          ))}
         </div>
       </Card>
     </div>
@@ -199,6 +220,7 @@ function ProfileEditor({ user, updateProfile, logout }) {
   }, [user.username, user.bio, reset]);
 
   const bioValue = useWatch({ control, name: 'bio', defaultValue: user.bio ?? '' }) ?? '';
+  const userInitial = (user.username || 'U').trim().charAt(0).toUpperCase() || 'U';
 
   async function onSubmit(values) {
     setNotice(null);
@@ -232,27 +254,25 @@ function ProfileEditor({ user, updateProfile, logout }) {
   }
 
   return (
-    <div className="form-grid">
-      <Card bordered>
+    <div className="settings-grid">
+      <Card bordered className="settings-card">
         <p className="heading-eyebrow">Account</p>
-        <h2 className="heading-sub" style={{ marginTop: '10px', marginBottom: '20px' }}>
-          Edit Profile
-        </h2>
+        <h2 className="heading-sub settings-card__title">Edit Profile</h2>
 
-        {notice && (
+        {notice ? (
           <div className="inline-notice" role="status">
             <span>{notice}</span>
             <Button type="button" variant="ghost" size="sm" onClick={() => setNotice(null)}>
               Dismiss
             </Button>
           </div>
-        )}
+        ) : null}
 
-        {submitError && (
-          <div className="inline-notice" role="alert">
+        {submitError ? (
+          <div className="inline-notice inline-notice--error" role="alert">
             <span>{submitError}</span>
           </div>
-        )}
+        ) : null}
 
         <form className="form-stack" onSubmit={handleSubmit(onSubmit)} noValidate>
           <div className="field">
@@ -271,11 +291,11 @@ function ProfileEditor({ user, updateProfile, logout }) {
               aria-describedby={errors.username ? 'settings-username-error' : undefined}
               {...register('username', { validate: validateUsername })}
             />
-            {errors.username && (
+            {errors.username ? (
               <span id="settings-username-error" className="field__error" role="alert">
                 {errors.username.message}
               </span>
-            )}
+            ) : null}
           </div>
 
           <div className="field">
@@ -300,14 +320,14 @@ function ProfileEditor({ user, updateProfile, logout }) {
                 },
               })}
             />
-            {errors.bio && (
+            {errors.bio ? (
               <span id="settings-bio-error" className="field__error" role="alert">
                 {errors.bio.message}
               </span>
-            )}
+            ) : null}
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px' }}>
+          <div className="settings-card__actions">
             <Button type="submit" variant="primary" disabled={isSubmitting || signingOut}>
               {isSubmitting ? 'Saving...' : 'Save Profile'}
             </Button>
@@ -330,44 +350,42 @@ function ProfileEditor({ user, updateProfile, logout }) {
         </form>
       </Card>
 
-      <Card bordered>
+      <Card bordered className="settings-card">
         <p className="heading-eyebrow">Signed In As</p>
-        <div className="post-meta" style={{ marginTop: '14px' }}>
-          <span className="post-meta__author">{user.username}</span>
-          <span className="post-meta__dot" aria-hidden="true">
-            /
+        <div className="settings-profile-head">
+          <span className="settings-avatar" aria-hidden="true">
+            {userInitial}
           </span>
-          <span className="post-meta__badge">{user.role || 'USER'}</span>
+          <div className="post-meta">
+            <span className="post-meta__author">@{user.username}</span>
+            <span className="post-meta__dot" aria-hidden="true">
+              /
+            </span>
+            <span className="post-meta__badge">{user.role || 'USER'}</span>
+          </div>
         </div>
-        <p className="section__lead" style={{ marginBottom: '24px' }}>
-          {user.bio || 'No bio yet.'}
-        </p>
+        <p className="settings-card__lead">{user.bio || 'No bio yet.'}</p>
 
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '12px',
-            marginBottom: '24px',
-          }}
-        >
-          <div className="detail-sidebar__row">
-            <span className="detail-sidebar__label">ID</span>
-            <span className="detail-sidebar__value">#{user.id}</span>
+        <div className="settings-kv">
+          <div className="settings-kv__row">
+            <span className="settings-kv__label">ID</span>
+            <span className="settings-kv__value">#{user.id}</span>
           </div>
-          <div className="detail-sidebar__row">
-            <span className="detail-sidebar__label">Status</span>
-            <span className="detail-sidebar__value">Signed In</span>
+          <div className="settings-kv__row">
+            <span className="settings-kv__label">Status</span>
+            <span className="settings-kv__value">Signed In</span>
           </div>
-          <div className="detail-sidebar__row">
-            <span className="detail-sidebar__label">Session</span>
-            <span className="detail-sidebar__value">In-memory</span>
+          <div className="settings-kv__row">
+            <span className="settings-kv__label">Session</span>
+            <span className="settings-kv__value">In-memory</span>
           </div>
         </div>
 
-        <Button type="button" variant="outline" disabled={signingOut} onClick={handleLogout}>
-          {signingOut ? 'Signing Out...' : 'Sign Out'}
-        </Button>
+        <div className="settings-card__actions">
+          <Button type="button" variant="outline" disabled={signingOut} onClick={handleLogout}>
+            {signingOut ? 'Signing Out...' : 'Sign Out'}
+          </Button>
+        </div>
       </Card>
     </div>
   );
@@ -396,21 +414,19 @@ function SignInPanel({ login }) {
   }
 
   return (
-    <div className="form-grid">
-      <Card bordered>
+    <div className="settings-grid">
+      <Card bordered className="settings-card">
         <p className="heading-eyebrow">Signed Out</p>
-        <h2 className="heading-sub" style={{ marginTop: '10px' }}>
-          Sign In
-        </h2>
-        <p className="section__lead" style={{ marginBottom: '24px' }}>
-          Pick a username to edit your profile, post threads, and reply.
+        <h2 className="heading-sub settings-card__title">Sign In</h2>
+        <p className="settings-card__lead">
+          Pick a username to edit your profile, publish threads, and reply.
         </p>
 
-        {submitError && (
-          <div className="inline-notice" role="alert">
+        {submitError ? (
+          <div className="inline-notice inline-notice--error" role="alert">
             <span>{submitError}</span>
           </div>
-        )}
+        ) : null}
 
         <form className="form-stack" onSubmit={handleSubmit(onSubmit)} noValidate>
           <div className="field">
@@ -430,14 +446,14 @@ function SignInPanel({ login }) {
               aria-describedby={errors.username ? 'signin-username-error' : undefined}
               {...register('username', { validate: validateUsername })}
             />
-            {errors.username && (
+            {errors.username ? (
               <span id="signin-username-error" className="field__error" role="alert">
                 {errors.username.message}
               </span>
-            )}
+            ) : null}
           </div>
 
-          <div>
+          <div className="settings-card__actions">
             <Button type="submit" variant="primary" disabled={isSubmitting}>
               {isSubmitting ? 'Signing In...' : 'Sign In'}
             </Button>
@@ -445,26 +461,20 @@ function SignInPanel({ login }) {
         </form>
       </Card>
 
-      <Card bordered>
+      <Card bordered className="settings-card">
         <p className="heading-eyebrow">Demo Session</p>
-        <p className="section__lead">
-          No password needed. Your session stays in memory while you use this tab.
+        <h2 className="heading-sub settings-card__title">Session Details</h2>
+        <p className="settings-card__lead">
+          No password needed. Your session stays in memory while this tab is open.
         </p>
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '12px',
-            marginTop: '24px',
-          }}
-        >
-          <div className="detail-sidebar__row">
-            <span className="detail-sidebar__label">Status</span>
-            <span className="detail-sidebar__value">Signed Out</span>
+        <div className="settings-kv">
+          <div className="settings-kv__row">
+            <span className="settings-kv__label">Status</span>
+            <span className="settings-kv__value">Signed Out</span>
           </div>
-          <div className="detail-sidebar__row">
-            <span className="detail-sidebar__label">Session</span>
-            <span className="detail-sidebar__value">In-memory</span>
+          <div className="settings-kv__row">
+            <span className="settings-kv__label">Session</span>
+            <span className="settings-kv__value">In-memory</span>
           </div>
         </div>
       </Card>
@@ -477,11 +487,9 @@ function ProfilePanel() {
 
   if (loading) {
     return (
-      <Card bordered>
+      <Card bordered className="settings-card">
         <p className="heading-eyebrow">Session</p>
-        <p className="state-panel__copy" style={{ marginTop: '12px' }}>
-          Loading profile...
-        </p>
+        <p className="state-panel__copy">Loading profile...</p>
       </Card>
     );
   }
@@ -506,72 +514,66 @@ function StoragePanel() {
   }
 
   return (
-    <div className="form-grid">
-      <Card bordered>
+    <div className="settings-grid">
+      <Card bordered className="settings-card">
         <p className="heading-eyebrow">Local Storage</p>
-        <h2 className="heading-sub" style={{ marginTop: '10px' }}>
-          Saved Bookmarks
-        </h2>
-        <p className="section__lead" style={{ marginBottom: '24px' }}>
+        <h2 className="heading-sub settings-card__title">Saved Bookmarks</h2>
+        <p className="settings-card__lead">
           Thread IDs saved in this browser. Clearing this list only affects your bookmarks.
         </p>
 
-        {notice && (
+        {notice ? (
           <div className="inline-notice" role="status">
             <span>{notice}</span>
             <Button type="button" variant="ghost" size="sm" onClick={() => setNotice(null)}>
               Dismiss
             </Button>
           </div>
-        )}
+        ) : null}
 
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '12px',
-            marginBottom: '24px',
-          }}
-        >
-          <div className="detail-sidebar__row">
-            <span className="detail-sidebar__label">Storage Key</span>
-            <span className="detail-sidebar__value">{BOOKMARKS_STORAGE_KEY}</span>
+        <div className="settings-kv">
+          <div className="settings-kv__row">
+            <span className="settings-kv__label">Storage Key</span>
+            <span className="settings-kv__value">{BOOKMARKS_STORAGE_KEY}</span>
           </div>
-          <div className="detail-sidebar__row">
-            <span className="detail-sidebar__label">Saved Threads</span>
-            <span className="detail-sidebar__value">{savedIds.length}</span>
+          <div className="settings-kv__row">
+            <span className="settings-kv__label">Saved Threads</span>
+            <span className="settings-kv__value">{savedIds.length}</span>
           </div>
-          <div className="detail-sidebar__row">
-            <span className="detail-sidebar__label">Theme Key</span>
-            <span className="detail-sidebar__value">
+          <div className="settings-kv__row">
+            <span className="settings-kv__label">Theme Key</span>
+            <span className="settings-kv__value">
               {THEME_STORAGE_KEY} ({theme})
             </span>
           </div>
         </div>
 
-        {savedIds.length > 0 && (
-          <div className="post-card__tags" style={{ marginBottom: '24px' }}>
+        {savedIds.length > 0 ? (
+          <div className="settings-bookmarks">
             {savedIds.map((id) => (
               <span key={String(id)} className="post-meta__badge">
                 #{id}
               </span>
             ))}
           </div>
-        )}
+        ) : null}
 
-        <Button
-          type="button"
-          variant="outline"
-          disabled={savedIds.length === 0}
-          onClick={handleClearBookmarks}
-        >
-          Clear Bookmarks
-        </Button>
+        <div className="settings-card__actions">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={savedIds.length === 0}
+            onClick={handleClearBookmarks}
+          >
+            Clear Bookmarks
+          </Button>
+        </div>
       </Card>
 
-      <Card bordered>
+      <Card bordered className="settings-card">
         <p className="heading-eyebrow">Raw Data</p>
-        <p className="section__lead" style={{ marginBottom: '20px' }}>
+        <h2 className="heading-sub settings-card__title">Serialized JSON</h2>
+        <p className="settings-card__lead">
           Current JSON stored under {BOOKMARKS_STORAGE_KEY}.
         </p>
         <pre className="state-panel__code" aria-label="Serialized bookmark IDs">
@@ -584,43 +586,40 @@ function StoragePanel() {
 
 export function SettingsPage() {
   return (
-    <section className="section">
-      <div className="section__inner">
-        <div className="section__head">
-          <div>
-            <p className="heading-eyebrow">Workspace</p>
-            <h1 className="heading-section" style={{ marginTop: '12px' }}>
-              Settings
-            </h1>
-            <p className="section__lead">
-              Switch between dark and light themes, update your profile, and clear saved bookmarks.
-            </p>
-          </div>
-          <Button as={Link} to="/" variant="outline">
-            Back To Feed
-          </Button>
+    <section className="settings-page">
+      <header className="settings-header">
+        <div className="settings-header__copy">
+          <p className="heading-eyebrow">Workspace</p>
+          <h1 className="heading-section">Settings</h1>
+          <p className="settings-header__lead">
+            Manage monochrome theme polarity, inspect tokens, update your profile, and clear saved
+            bookmarks.
+          </p>
         </div>
+        <Button as={Link} to="/" variant="outline" size="sm">
+          Back To Feed
+        </Button>
+      </header>
 
-        <Tabs defaultValue="appearance">
-          <Tabs.List ariaLabel="Settings sections">
-            <Tabs.Tab value="appearance">Appearance</Tabs.Tab>
-            <Tabs.Tab value="profile">Profile</Tabs.Tab>
-            <Tabs.Tab value="storage">Storage</Tabs.Tab>
-          </Tabs.List>
+      <Tabs defaultValue="appearance">
+        <Tabs.List ariaLabel="Settings sections">
+          <Tabs.Tab value="appearance">Appearance</Tabs.Tab>
+          <Tabs.Tab value="profile">Profile</Tabs.Tab>
+          <Tabs.Tab value="storage">Storage</Tabs.Tab>
+        </Tabs.List>
 
-          <Tabs.Panel value="appearance">
-            <AppearancePanel />
-          </Tabs.Panel>
+        <Tabs.Panel value="appearance">
+          <AppearancePanel />
+        </Tabs.Panel>
 
-          <Tabs.Panel value="profile">
-            <ProfilePanel />
-          </Tabs.Panel>
+        <Tabs.Panel value="profile">
+          <ProfilePanel />
+        </Tabs.Panel>
 
-          <Tabs.Panel value="storage">
-            <StoragePanel />
-          </Tabs.Panel>
-        </Tabs>
-      </div>
+        <Tabs.Panel value="storage">
+          <StoragePanel />
+        </Tabs.Panel>
+      </Tabs>
     </section>
   );
 }

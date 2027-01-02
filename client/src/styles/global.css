@@ -1106,7 +1106,6 @@ button.tag-pill:hover { background-color: var(--bg-hover); border-color: var(--b
   .mobile-header__inner { padding-inline: var(--space-3); }
   .brand-mark__wordmark { font-size: var(--text-md); }
   .thread-card, .composer-surface, .composer-section, .settings-card, .state-panel { padding: var(--space-4); }
-  .composer-title-input { font-size: var(--text-section); }
   .composer-section__grid, .theme-cards { grid-template-columns: minmax(0, 1fr); }
   .comment-item__content { padding-left: 0; }
   .comment-item__replies { margin-left: 6px; padding-left: 12px; }
@@ -1126,7 +1125,12 @@ button.tag-pill:hover { background-color: var(--bg-hover); border-color: var(--b
 
 /* 11. Accessibility: Forced Colors & Reduced Motion */
 @media (forced-colors: active) {
-  :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  :focus-visible,
+  .field__input:focus-visible,
+  .field__textarea:focus-visible,
+  .search-field__input:focus-visible,
+  .composer-title-input:focus-visible,
+  .composer-body-input:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
   .btn--primary, .tag-pill--active, .segmented__btn--active, .vote-control__btn--active,
   .detail-action-btn--active, .theme-card--active, .rail-nav__link--active,
   .mobile-nav__link--active { border: 2px solid Highlight; }

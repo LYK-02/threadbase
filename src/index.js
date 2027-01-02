@@ -1,7 +1,7 @@
-import "dotenv/config";
+import config from "./config/index.js"
 import app from "./app.js";
 
-const PORT = Number(process.env.PORT) || 3001;
+const PORT = config.port;
 
 const server = app.listen(PORT, () => {
   console.log(`Threadbase API listening on http://localhost:${PORT}`);

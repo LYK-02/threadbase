@@ -4,29 +4,30 @@ import * as postsController from "../controllers/posts.controller.js";
 import commentsRouter from "./comments.routes.js";
 import validate from "../middlewares/validate.js";
 import * as postsValidators from "../validators/posts.validators.js";
+import asyncHandler from "../utils/asyncHandler.js";
 
 const router = Router();
-router.get("/trending", postsController.getTrendingPosts);
+router.get("/trending", asyncHandler(postsController.getTrendingPosts));
 
 router.get(
   "/",
   postsValidators.listPostsRules,
   validate,
-  postsController.listPosts,
+  asyncHandler(postsController.listPosts),
 );
 
 router.get(
   "/:id",
   postsValidators.postIdParam,
   validate,
-  postsController.getPostById,
+  asyncHandler(postsController.getPostById),
 );
 
 router.post(
   "/",
   postsValidators.createPostRules,
   validate,
-  postsController.createPost,
+  asyncHandler(postsController.createPost),
 );
 
 router.put(
@@ -34,7 +35,7 @@ router.put(
   postsValidators.postIdParam,
   postsValidators.createPostRules,
   validate,
-  postsController.replacePost,
+  asyncHandler(postsController.replacePost),
 );
 
 router.patch(
@@ -42,14 +43,14 @@ router.patch(
   postsValidators.postIdParam,
   postsValidators.patchPostRules,
   validate,
-  postsController.patchPost,
+  asyncHandler(postsController.patchPost),
 );
 
 router.delete(
   "/:id",
   postsValidators.postIdParam,
   validate,
-  postsController.deletePost,
+  asyncHandler(postsController.deletePost),
 );
 
 

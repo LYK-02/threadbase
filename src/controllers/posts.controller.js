@@ -1,6 +1,4 @@
-import * as postStore from "../repositories/posts.store.js";
-import * as commentsStore from "../repositories/comments.store.js";
-
+import * as postsService from "../services/posts.service.js";
 import { matchedData } from "express-validator";
 
 export function listPosts(req, res) {
@@ -8,29 +6,29 @@ export function listPosts(req, res) {
     locations: ["query"],
   });
 
-  const posts = postStore.getAll({ sort, limit });
-  res.status(200).json({ data: posts, meta: { sort, limit } });
+  const result = postsService.listPosts({ sort, limit });
+  res.status(200).json({
+    data: result.posts,
+    meta: { sort: result.sort, limit: result.limit },
+  });
 }
 
 export function getTrendingPosts(req, res) {
-  const posts = postStore.getTrending(10);
-  res.status(200).json({ data: posts, meta: { limit: 10 } });
+  const { posts, limit } = postsService.getTrendingPosts(10);
+  res.status(200).json({ data: posts, meta: { limit } });
 }
 
 export function getPostById(req, res) {
   const { id } = matchedData(req, { locations: ["params"] });
-  const post = postStore.findById(id);
-  if (!post) {
-    return res
-      .status(404)
-      .json({ error: { code: "NOT_FOUND", message: "Post not found" } });
-  }
+  const post = postsService.getPostById(id);
+
   res.status(200).json({ data: post });
 }
 
 export function createPost(req, res) {
   const { title, body, tags = [] } = matchedData(req, { locations: ["body"] });
-  const post = postStore.create({ title, body, tags });
+
+  const post = postsService.createPost({title, body, tags});
   res.set("Location", `/api/v1/posts/${post.id}`);
   res.status(201).json({ data: post });
 }
@@ -39,12 +37,8 @@ export function replacePost(req, res) {
   const { id } = matchedData(req, { locations: ["params"] });
   const { title, body, tags = [] } = matchedData(req, { locations: ["body"] });
 
-  const post = postStore.replace(id, { title, body, tags });
-  if (!post) {
-    return res
-      .status(404)
-      .json({ error: { code: "NOT_FOUND", message: "Post not found" } });
-  }
+  const post = postsService.replacePost(id, { title, body, tags });
+
   res.status(200).json({ data: post });
 }
 
@@ -52,34 +46,14 @@ export function patchPost(req, res) {
   const { id } = matchedData(req, { locations: ["params"] });
   const updates = matchedData(req, { locations: ["body"] });
 
-  if (Object.keys(updates).length === 0) {
-    return res.status(400).json({
-      error: {
-        code: "BAD_REQUEST",
-        message: "Provide at least one valid field to update",
-      },
-    });
-  }
-
-  const post = postStore.update(id, updates);
-  if (!post) {
-    return res
-      .status(404)
-      .json({ error: { code: "NOT_FOUND", message: "Post not found" } });
-  }
+  const post = postsService.patchPost(id, updates);
   res.status(200).json({ data: post });
 }
 
 export function deletePost(req, res) {
   const { id } = matchedData(req, { locations: ["params"] });
 
-  const deleted = postStore.remove(id);
-  if (!deleted) {
-    return res
-      .status(404)
-      .json({ error: { code: "NOT_FOUND", message: "Post not found" } });
-  }
-  commentsStore.removeByPostId(id);
+  postsService.deletePost(id);
 
   res.status(204).end();
 }

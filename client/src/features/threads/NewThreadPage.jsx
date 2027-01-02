@@ -409,7 +409,7 @@ export function NewThreadPage() {
               <span className="composer-preview__avatar" aria-hidden="true">
                 {authorInitial}
               </span>
-              <PostMeta thread={previewThread} />
+              <PostMeta thread={previewThread} showAvatar={false} />
             </div>
             <h2
               className={`composer-preview__title${

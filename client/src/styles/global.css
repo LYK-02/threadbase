@@ -682,6 +682,8 @@ button.tag-pill:hover { background-color: var(--bg-hover); border-color: var(--b
 /* 5. Feed Stream, Toolbar, Cards & Vote Control */
 .feed-page, .composer-page, .settings-page { gap: var(--space-5); }
 .feed-header, .composer-header, .settings-header { gap: var(--space-2); padding-bottom: var(--space-4); border-bottom: 1px solid var(--border-subtle); }
+.composer-header, .settings-header { flex-direction: row; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
+.composer-header > .btn, .settings-header > .btn { flex-shrink: 0; }
 .feed-header__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
 .feed-header__intro, .composer-header__copy, .settings-header__copy { gap: 6px; }
 .feed-header__title, .detail-article__title { font-size: var(--text-display); line-height: var(--lh-display); letter-spacing: -0.02em; overflow-wrap: break-word; }
@@ -724,8 +726,7 @@ button.tag-pill:hover { background-color: var(--bg-hover); border-color: var(--b
 }
 .search-field__clear:hover { background-color: var(--bg-hover); color: var(--fg-primary); }
 
-.tag-strip { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-2); overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-.tag-strip::-webkit-scrollbar { display: none; }
+.tag-strip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .toolbar__controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .toolbar__count { font-size: var(--text-xs); color: var(--fg-muted); }
 .toolbar__controls-right { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
@@ -1106,6 +1107,7 @@ button.tag-pill:hover { background-color: var(--bg-hover); border-color: var(--b
   .mobile-header__inner { padding-inline: var(--space-3); }
   .brand-mark__wordmark { font-size: var(--text-md); }
   .thread-card, .composer-surface, .composer-section, .settings-card, .state-panel { padding: var(--space-4); }
+  .composer-header, .settings-header { flex-direction: column; align-items: flex-start; gap: var(--space-3); }
   .composer-section__grid, .theme-cards { grid-template-columns: minmax(0, 1fr); }
   .comment-item__content { padding-left: 0; }
   .comment-item__replies { margin-left: 6px; padding-left: 12px; }
